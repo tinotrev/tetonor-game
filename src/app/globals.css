@@ -1,26 +1,293 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f5f5f5;
+  min-height: 100vh;
+  color: #333;
 }
+
+.container {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 20px;
+  text-align: center;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 2.5rem;
+  color: #333;
+}
+
+.subtitle {
+  color: #666;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+button,
+select {
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+button {
+  background-color: #fff;
+  color: #333;
+}
+
+button:hover {
+  background-color: #e0e0e0;
+}
+
+select {
+  background-color: #fff;
+  color: #333;
+}
+
+/* Tablero de juego - Grilla 4x4 */
+.game-board {
+  display: inline-flex;
+  flex-direction: column;
+  border: 2px solid #333;
+  margin: 0 auto 20px auto;
+  background: #fff;
+}
+
+.board-row {
+  display: flex;
+}
+
+/* Cada celda de la grilla */
+.grid-cell {
+  width: 140px;
+  height: 100px;
+  border: 1px solid #333;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+/* Número grande (resultado) */
+.cell-result {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+/* Contenedor de la ecuación: [num] [op] [num] */
+.cell-equation {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Cada número en la ecuación */
+.cell-number {
+  width: 32px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #999;
+  font-size: 0.9rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-radius: 3px;
+}
+
+.cell-number:hover {
+  background-color: #e8f4ff;
+}
+
+.cell-number.filled {
+  background-color: #d4edda;
+  border: 1px solid #28a745;
+  color: #155724;
+}
+
+.cell-number.empty {
+  background-color: #fff;
+}
+
+/* Operación en el medio - clickeable */
+.cell-operation {
+  font-size: 1rem;
+  font-weight: bold;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 0.2s;
+  border: 1px dashed #999;
+}
+
+.cell-operation:hover {
+  background-color: #e8f4ff;
+}
+
+.cell-operation.has-op {
+  background-color: #fff3cd;
+  border: 1px solid #ffc107;
+  color: #856404;
+}
+
+.cell-operation.no-op {
+  color: #999;
+  background-color: #f8f8f8;
+}
+
+/* Pool de números abajo - siempre 16 casillas */
+.number-pool {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 5px;
+  padding: 10px;
+  border: 2px solid #333;
+  background: #fff;
+  justify-content: center;
+}
+
+.pool-number {
+  width: 100%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #333;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.pool-number:hover:not(.locked):not(.used) {
+  background-color: #fff3cd;
+  transform: scale(1.05);
+}
+
+.pool-number.selected {
+  background-color: #cce5ff;
+  border-color: #004085;
+  border-width: 2px;
+}
+
+/* Número pre-llenado */
+.pool-number.prefilled {
+  background-color: #f8f9fa;
+  color: #212529;
+}
+
+/* Casilla llenada por el usuario (editable con doble-click) */
+.pool-number.user-filled {
+  background-color: #e7f3ff;
+  border-color: #007bff;
+  color: #004085;
+}
+
+/* Casilla vacía del pool (editable) */
+.pool-number.empty {
+  background-color: #fff;
+  border-style: dashed;
+  border-color: #999;
+}
+
+.pool-number.empty:hover {
+  background-color: #e8f4ff;
+  border-color: #007bff;
+}
+
+/* Número usado 1 vez (parcialmente usado) */
+.pool-number.partial {
+  background-color: #fff3cd;
+  border-color: #ffc107;
+}
+
+/* Modo edición */
+.pool-number.editing {
+  padding: 0;
+  border-color: #007bff;
+  border-width: 2px;
+}
+
+.pool-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: bold;
+  background: transparent;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.pool-input::-webkit-outer-spin-button,
+.pool-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Número completamente usado (2 veces) */
+.pool-number.used {
+  background-color: #d4edda;
+  color: #6c757d;
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-color: #28a745;
+}
+
+.message {
+  text-align: center;
+  font-size: 1rem;
+  padding: 12px;
+  border-radius: 4px;
+  margin-top: 15px;
+}
+
+.message.success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.message.info {
+  background-color: #cce5ff;
+  color: #004085;
+  border: 1px solid #b8daff;
+}
+
